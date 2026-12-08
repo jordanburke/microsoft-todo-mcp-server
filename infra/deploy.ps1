@@ -36,6 +36,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# az acr build streams the build log, which holds Unicode (pnpm prints ✓). On Windows the CLI's
+# Python writes in cp1252 by default and crashes on it, so make it write UTF-8.
+$env:PYTHONIOENCODING = 'utf-8'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 if (-not (Test-Path (Join-Path $RepoRoot 'Dockerfile'))) { $RepoRoot = (Get-Location).Path }
 $Bicep = Join-Path $RepoRoot 'infra/main.bicep'
