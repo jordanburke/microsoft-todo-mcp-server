@@ -1066,7 +1066,7 @@ export function createTodoServer<S extends SessionAuth>({ credentials, auth }: T
           await runOrNull(graphRequest<Task>(`${MS_GRAPH_BASE}/me/todo/lists/${listId}/tasks/${taskId}`, token)),
         )
           .map((task) => task.title)
-          .orElse("Unknown Task")
+          .getOrElse(() => "Unknown Task")
 
         // Fetch the checklist items
         const fetched = await graphRequestAll<ChecklistItem>(
@@ -1306,7 +1306,7 @@ export function createTodoServer<S extends SessionAuth>({ credentials, auth }: T
             )
             .recover<Outcome>("notCopied")
 
-        const outcomes = (await IO.forEach(tasksToArchive, archiveOne).run()).orElse(
+        const outcomes = (await IO.forEach(tasksToArchive, archiveOne).run()).getOrElse(() =>
           tasksToArchive.map((): Outcome => "notCopied"),
         )
         const titlesWith = (outcome: Outcome) =>

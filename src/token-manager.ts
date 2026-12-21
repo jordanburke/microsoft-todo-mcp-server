@@ -25,7 +25,7 @@ const fingerprint = (token: string): string => createHash("sha256").update(token
 
 // The seed a renewal inherits: the one already recorded, or else the environment pair's.
 const seedOf = (stored: StoredTokenData | undefined, env: Option<TokenData>): Option<string> =>
-  Option(stored?.seededFrom).or(env.map((t) => fingerprint(t.refreshToken)))
+  Option(stored?.seededFrom).orElse(() => env.map((t) => fingerprint(t.refreshToken)))
 
 type TokenResponse = { access_token: string; refresh_token?: string; expires_in: number }
 
@@ -43,7 +43,7 @@ const expiryFromAccessToken = (accessToken: string): number =>
       Try(() => JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { exp?: unknown }).toOption(),
     )
     .flatMap(({ exp }) => (typeof exp === "number" ? Some(exp * 1000 - REFRESH_BUFFER_MS) : None<number>()))
-    .orElse(Date.now() + FALLBACK_LIFETIME_MS)
+    .getOrElse(() => Date.now() + FALLBACK_LIFETIME_MS)
 
 // A token file's contents, or None when it is missing or unreadable.
 const readTokenFile = (path: string, label: string): Option<StoredTokenData> =>
@@ -60,7 +60,7 @@ const readTokenFile = (path: string, label: string): Option<StoredTokenData> =>
 // os.homedir() throws when HOME is unset and the user has no passwd entry, as in some
 // containers. This runs while the module loads, so fall back to the working directory
 // rather than stop the server before it answers anything.
-export const homeOr = (home: () => string, fallback: string): string => Try(home).orElse(fallback)
+export const homeOr = (home: () => string, fallback: string): string => Try(home).getOrElse(() => fallback)
 
 export class TokenManager {
   private tokenFilePath: string
@@ -139,7 +139,7 @@ export class TokenManager {
           (t) => t.seededFrom === seed || t.refreshToken === refreshToken,
         )
       }
-      const live: TokenData = this.currentTokens.orElse(envTokens.value)
+      const live: TokenData = this.currentTokens.getOrElse(() => envTokens.value)
       if (Date.now() < live.expiresAt) return live
 
       // Hand back the expired token rather than nothing: the caller's 401 says more
