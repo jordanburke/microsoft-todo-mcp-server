@@ -7,6 +7,9 @@ minimumReleaseAgeExclude:
   - "*functype*"
   - somamcp
   - ts-builds
+permissions:
+  tsdown:
+    skills: false
 publicHoistPattern:
   - "*eslint*"
   - "*prettier*"

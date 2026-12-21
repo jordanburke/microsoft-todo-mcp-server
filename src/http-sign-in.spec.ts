@@ -7,7 +7,7 @@ import { createHash, randomBytes } from "crypto"
 import { mkdtempSync, rmSync } from "fs"
 import { tmpdir } from "os"
 import { join } from "path"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { readHttpConfig } from "./http-config.js"
 import { createHttpServer } from "./http-server.js"
@@ -198,13 +198,26 @@ describe("a sign-in through HTTP mode's OAuth provider", () => {
       "ID: L-for-graph-token-2",
     )
 
-    // The spent refresh token is refused, as Microsoft's own rotation is.
-    const reused = await token(http.server, {
-      grant_type: "refresh_token",
-      refresh_token: redeemed.body.refresh_token,
-      client_id: flow.clientId,
-    })
-    expect(reused.status).toBe(400)
+    // Within a minute, the spent refresh token gets the same answer again (somamcp 2.14+'s retry
+    // window), so a client whose connection dropped mid-refresh keeps its sign-in.
+    const reuse = () =>
+      token(http.server, {
+        grant_type: "refresh_token",
+        refresh_token: redeemed.body.refresh_token,
+        client_id: flow.clientId,
+      })
+    const retried = await reuse()
+    expect(retried.status).toBe(200)
+    expect(retried.body.access_token).toBe(refreshed.body.access_token)
+
+    // After the window it is refused, as Microsoft's own rotation is.
+    const now = Date.now()
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now + 61_000)
+    try {
+      expect((await reuse()).status).toBe(400)
+    } finally {
+      clock.mockRestore()
+    }
   })
 
   it("posts consent to a single-slash /oauth/consent", async () => {
