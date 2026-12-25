@@ -243,7 +243,7 @@ pnpm run auth         # Start OAuth authentication server
 pnpm run create-config # Generate mcp.json from tokens.json
 
 # Code Quality
-pnpm run format       # Format code with Prettier
+pnpm run format       # Format code with oxfmt
 pnpm run format:check # Check code formatting
 pnpm run lint         # Run linting checks
 pnpm run typecheck    # TypeScript type checking

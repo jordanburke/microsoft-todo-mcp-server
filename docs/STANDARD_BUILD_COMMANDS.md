@@ -4,7 +4,7 @@
 
 This document defines a standardized set of npm/pnpm scripts that should be used across all repositories for consistency and developer experience.
 
-> **This repo:** the scripts in `package.json` delegate to the `ts-builds` CLI, and not every script below exists here. `pnpm run validate` runs format, lint, typecheck, test and build, fixing format and lint; `pnpm run ci` runs the same chain check-only, and is what CI and publishing run. `package.json` and `CLAUDE.md` are the source of truth.
+> **This repo:** the scripts in `package.json` delegate to the `ts-builds` CLI, and not every script below exists here. It formats with oxfmt and lints with Oxlint. `pnpm run validate` runs format, lint, typecheck, test and build, fixing format and lint; `pnpm run ci` runs the same chain check-only, and is what CI and publishing run. `package.json` and `CLAUDE.md` are the source of truth.
 
 ## Core Commands
 
