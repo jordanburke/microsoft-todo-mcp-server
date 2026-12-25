@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.github
+.smoke
+.env
+.env.*
+tokens.json
+*.log
+infra
+docs
+spec
