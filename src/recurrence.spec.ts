@@ -121,7 +121,7 @@ describe("update-task recurrence", () => {
     await callTool("update-task", { listId: "L1", taskId: "T1", recurrence: monthly15 })
 
     expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual([`GET ${GRAPH}/T1`, `PATCH ${GRAPH}/T1`])
-    expect((calls[1].body?.recurrence as { range: { startDate: string } }).range.startDate).toBe("2026-12-15")
+    expect(calls[1].body).toHaveProperty("recurrence.range.startDate", "2026-12-15")
   })
 
   it("refuses a rule when the task has no due date", async () => {
@@ -225,7 +225,7 @@ describe("recurrence rules the server refuses", () => {
 
     await create({ pattern: { type: "weekly", interval: 1, daysOfWeek: ["monday"] }, range: { type: "noEnd" } })
 
-    expect((calls[0].body?.recurrence as { pattern: unknown }).pattern).toEqual({
+    expect(calls[0].body).toHaveProperty("recurrence.pattern", {
       type: "weekly",
       interval: 1,
       daysOfWeek: ["monday"],
